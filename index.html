@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two yeses</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A pass-the-phone game for two people choosing something to do together. Each person privately says yes or no to a deck of illustrated outing cards, some of them real dated events with booking links, then only the ideas both said yes to appear. They pick one, choose a day and do the first step. Bright yellow with bold colour cards. Similar to a swipe-to-match date idea deck.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1240);--ink:light-dark(#2b1240,#ffe9a8);--off:light-dark(#ffe48a,#43235e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{width:100%;max-width:460px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:8px 0 0}p{margin:0}
+.card{border-radius:22px;overflow:hidden;color:#1d0c2b;display:flex;flex-direction:column;flex:1;min-height:340px;max-height:520px}
+.card svg{display:block;width:100%;flex:1;min-height:180px}
+.card div{padding:16px 20px 22px;background:#fff8e1}
+.card b{display:block;font-size:27px;line-height:1.1;margin-bottom:6px;overflow-wrap:anywhere}
+button,input{font:inherit;min-height:48px;border-radius:14px;padding:10px 16px}
+button{border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+a{color:inherit;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+button.plain{border:0;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;padding-inline:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e5383b;outline-offset:3px}
+input{border:2px solid var(--ink);background:var(--off);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two button{min-height:64px;font-size:20px}
+.stack{display:grid;gap:10px}.stack button{text-align:left}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.days button{padding:8px 4px;font-size:15px}
+.row{display:flex;gap:8px}.row input{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.box{background:var(--off);border-radius:18px;padding:16px 18px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);overflow-wrap:anywhere}
+li button{border:0;padding:8px;flex:none;text-decoration:underline}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+</style></head><body><main id="app" aria-live="polite"></main>
+<script>
+{
+const IDEAS=[
+ ['book','Pick a book for each other','Go to a bookshop, choose one for the other person, then sit and read them.','Agree which bookshop.'],
+ ['stage','See something on a stage','A play, a dance show or a ballet.','Buy the tickets.'],
+ ['moon','Walk somewhere after dark','A park or nature trail, with a torch.','Choose the trail and check it is open at night.'],
+ ['pot','Cook a dish neither of you has made','One picks the dish, the other picks the music.','Choose the dish and write the shopping list.'],
+ ['fish','Try fishing','Somewhere beginners are welcome.','Find one beginner trip and ask for a place.'],
+ ['tool','Fix something broken','Bring one thing from home back to life.','Choose the thing and put it by the door.'],
+ ['ball','Play a sport together','Pickleball, badminton, anything with a net.','Book the court.'],
+ ['note','Hear live music somewhere small','A place where you can see the hands on the instruments.','Buy tickets or reserve a table.'],
+ ['sun','Catch the sunrise, then eat','Early start, big breakfast.','Choose the spot and set one alarm.'],
+ ['hand','Make something with your hands','A class in clay, print, wood or food.','Book two places.'],
+ ['map','Walk a neighbourhood you don’t know','No plan except one place to eat.','Choose the station you will get off at.'],
+ ['dice','Have two friends over for a game','Simple food, one game.','Message them now.']
+].map(([art,t,d,first],i)=>({id:'i'+i,art,t,d,first}));
+// Real events, checked on their listings on 30 Dec 2026. `until` is the last day a card is offered.
+const EVENTS=[
+ {id:'e-ethos-0122',art:'book',t:'Hear writers talk about stories of today',d:'Ethos Books panel, part of VERSE at The Arts House. S$5 refundable deposit.',first:'Reserve two places.',when:'2027-01-22',time:'7.30pm to 9pm',until:'2027-01-22',url:'https://bookmyshow.sg/e/VERHWALN'},
+ {id:'e-room-0117',art:'stage',t:'Room, by Birds Migrant Theatre',d:'A 70-minute play at The Theatre Practice, Waterloo Street. S$20 each.',first:'Buy two tickets.',when:'2027-01-17',time:'2pm or 5pm',until:'2027-01-17',url:'https://www.catch.sg/Event/2026/November/Singapore-Fringe-Festival-2027-Room-by-Birds-Migrant-Theatre---20261119065104'},
+ {id:'e-ppt-0123',art:'dice',t:'A PowerPoint party with a tiny bookshop',d:'Short, silly presentations and bingo with Wormhole at The Arts House. S$15 each.',first:'Buy two tickets.',when:'2027-01-23',time:'7.30pm to 9pm',until:'2027-01-23',url:'https://bookmyshow.sg/e/VERPPPWH'},
+ {id:'e-macro-0130',art:'moon',t:'Photograph tiny night creatures',d:'Beginner walk in Bukit Batok Nature Park with the Nature Society. Phones are fine with a separate light. 15 places. Price not listed.',first:'Log in and register before 24 January.',when:'2027-01-30',time:'7.30pm to 9.30pm',until:'2027-01-24',url:'https://nss.org.sg/events/night-macrophotography-at-bukit-batok-nature-park/'}
+];
+const DECK=[...EVENTS,...IDEAS];
+const S=(bg,x)=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="260" fill="${bg}"/>${x}</svg>`;
+const ART={
+book:S('#e5383b','<path d="M0 214h400v46H0z" fill="#a81e2c"/><path d="M200 92c-32-24-82-24-116-10v124c34-14 84-14 116 10z" fill="#fff8e1"/><path d="M200 92c32-24 82-24 116-10v124c-34-14-84-14-116 10z" fill="#ffe0a3"/><path d="M104 112c24-6 52-4 74 8M104 138c24-6 52-4 74 8M222 120c22-12 50-14 74-8M222 146c22-12 50-14 74-8" stroke="#a81e2c" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+stage:S('#3b1a5a','<path d="M200 0 90 226h220z" fill="#ffd23f" opacity=".85"/><ellipse cx="200" cy="226" rx="130" ry="20" fill="#fff3b8"/><path d="M0 0h96c0 90-20 170-50 260H0zM400 0h-96c0 90 20 170 50 260h46z" fill="#e5383b"/><path d="M38 0c0 90-6 170-20 260M362 0c0 90 6 170 20 260" stroke="#a81e2c" stroke-width="12" fill="none"/><circle cx="200" cy="118" r="14" fill="#3b1a5a"/><path d="M200 132l-34 58h68zM200 146l-44-32M200 146l46-28M190 190l-6 34M210 190l22 28" stroke="#3b1a5a" stroke-width="9" stroke-linecap="round" fill="#3b1a5a"/>'),
+moon:S('#16325c','<circle cx="292" cy="72" r="38" fill="#fff3b8"/><path d="M0 160c70-50 130-40 200-6s140 20 200-20v126H0z" fill="#0f2443"/><path d="M160 260c10-40 60-50 50-92 40 30 60 60 76 92z" fill="#ffd23f"/><path d="M70 220v-90M50 150c0-50 40-50 40 0s-40 40-40 0M340 230v-70M322 172c0-44 36-44 36 0s-36 36-36 0" stroke="#2f7d5b" stroke-width="10" fill="#2f7d5b"/>'),
+pot:S('#ff8a3d','<path d="M0 206h400v54H0z" fill="#c9541a"/><path d="M110 118h180v66c0 20-14 32-34 32H144c-20 0-34-12-34-32z" fill="#2b1240"/><path d="M78 134h32M290 134h32" stroke="#2b1240" stroke-width="16" stroke-linecap="round"/><path d="M104 108h192" stroke="#fff8e1" stroke-width="14" stroke-linecap="round"/><path d="M160 84c-14-18 14-28 0-48M200 84c-14-18 14-28 0-48M240 84c-14-18 14-28 0-48" stroke="#fff8e1" stroke-width="8" fill="none" stroke-linecap="round"/>'),
+fish:S('#7fd1e0','<path d="M0 108c50-16 80 16 130 0s80 16 130 0 90 16 140 0v152H0z" fill="#1c7c9c"/><path d="M60 0c90 10 150 40 172 72v72" stroke="#2b1240" stroke-width="6" fill="none"/><path d="M232 144c0 18-22 18-22 2" stroke="#2b1240" stroke-width="6" fill="none"/><path d="M100 196c30-36 90-36 122 0-32 36-92 36-122 0zM110 196l-40-26v52z" fill="#ff8a3d"/><circle cx="192" cy="188" r="6" fill="#2b1240"/>'),
+tool:S('#5bbd8a','<path d="M0 212h400v48H0z" fill="#2f7d5b"/><rect x="60" y="112" width="130" height="100" rx="14" fill="#fff8e1"/><circle cx="106" cy="162" r="28" fill="#2b1240"/><path d="M158 140v44M172 140v44" stroke="#2b1240" stroke-width="6" stroke-linecap="round"/><path d="M96 112 146 60" stroke="#2b1240" stroke-width="6"/><path d="M240 196l70-88" stroke="#2b1240" stroke-width="22" stroke-linecap="round"/><path d="M296 72a32 32 0 1 0 48 40l-26-4-8-22z" fill="#2b1240"/>'),
+ball:S('#1c9c8c','<path d="M0 178h400v82H0z" fill="#0f6e63"/><path d="M0 150h400M0 178h400M40 150v28M100 150v28M160 150v28M220 150v28M280 150v28M340 150v28" stroke="#fff8e1" stroke-width="5"/><g transform="rotate(-28 130 110)"><rect x="92" y="40" width="80" height="104" rx="34" fill="#e5383b"/><rect x="122" y="140" width="20" height="56" rx="8" fill="#2b1240"/></g><circle cx="270" cy="76" r="28" fill="#ffd23f"/><path d="M260 70h.1M276 66h.1M268 84h.1M282 82h.1" stroke="#1c9c8c" stroke-width="8" stroke-linecap="round"/>'),
+note:S('#c2255c','<path d="M0 214h400v46H0z" fill="#8a1540"/><path d="M196 196a42 46 0 1 1-18-74 32 32 0 1 1 48-24c4 24-4 30-2 48s-8 40-28 50z" fill="#ffb454"/><circle cx="172" cy="156" r="15" fill="#2b1240"/><path d="M182 142 300 30" stroke="#2b1240" stroke-width="13" stroke-linecap="round"/><path d="M60 100V54l34-8v44M292 170v-46l34-8v44" stroke="#fff8e1" stroke-width="7" fill="none"/><circle cx="52" cy="102" r="10" fill="#fff8e1"/><circle cx="86" cy="92" r="10" fill="#fff8e1"/><circle cx="284" cy="172" r="10" fill="#fff8e1"/><circle cx="318" cy="162" r="10" fill="#fff8e1"/>'),
+sun:S('#ffb3a1','<circle cx="200" cy="158" r="72" fill="#e5383b"/><path d="M0 158h400v102H0z" fill="#2a5f8f"/><path d="M140 180h120M156 204h88M172 228h56" stroke="#ffb3a1" stroke-width="9" stroke-linecap="round"/><path d="M60 70c10-12 20-12 28 0 8-12 18-12 28 0M290 50c8-10 16-10 22 0 6-10 14-10 22 0" stroke="#2b1240" stroke-width="5" fill="none"/>'),
+hand:S('#f4a259','<path d="M0 206h400v54H0z" fill="#bc5a1c"/><ellipse cx="200" cy="208" rx="112" ry="18" fill="#2b1240"/><path d="M150 82h100c-10 26 34 48 24 84-6 24-30 34-74 34s-68-10-74-34c-10-36 34-58 24-84z" fill="#e8e0d5"/><path d="M214 82h36c-10 26 34 48 24 84-6 24-30 34-74 34 40-30 10-70 14-118z" fill="#c4b6a2"/><ellipse cx="200" cy="82" rx="50" ry="11" fill="#7a5a44"/>'),
+map:S('#b9d8f2','<path d="M0 260V130h70V80h70v70h50V50h76v90h50V96h84v164z" fill="#2a5f8f"/><path d="M88 100h12M112 100h12M88 124h12M112 124h12M210 74h12M236 74h12M210 100h12M236 100h12M336 118h12M360 118h12" stroke="#ffd23f" stroke-width="12"/><path d="M0 212h400v48H0z" fill="#16325c"/><path d="M20 236h50M110 236h50M200 236h50M290 236h50" stroke="#fff8e1" stroke-width="6"/><path d="M200 206c-34-44-46-58-46-82a46 46 0 0 1 92 0c0 24-12 38-46 82z" fill="#e5383b"/><circle cx="200" cy="124" r="17" fill="#fff8e1"/>'),
+dice:S('#6d4bd1','<path d="M0 206h400v54H0z" fill="#4a2fa0"/><g transform="rotate(-10 140 140)"><rect x="82" y="84" width="112" height="112" rx="20" fill="#fff8e1"/><path d="M112 114h.1M138 140h.1M164 166h.1" stroke="#2b1240" stroke-width="19" stroke-linecap="round"/></g><g transform="rotate(14 270 156)"><rect x="224" y="108" width="92" height="92" rx="17" fill="#ffd23f"/><path d="M250 134h.1M290 134h.1M250 174h.1M290 174h.1" stroke="#2b1240" stroke-width="16" stroke-linecap="round"/></g>'),
+own:S('#ff6f91','<path d="M200 44l26 62 68 6-52 44 16 66-58-36-58 36 16-66-52-44 68-6z" fill="#fff8e1"/>')};
+const KEY='two-yeses-1',app=document.getElementById('app'),fresh=()=>({v:'start',ideas:DECK.map(x=>x.id),seen:DECK.map(x=>x.id),own:[],yes:[[],[]],who:0,order:[],n:0,pick:null,day:'',done:false,log:[]});
+let s=fresh();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const all=()=>[...DECK,...s.own],get=id=>all().find(x=>x.id===id),live=()=>s.ideas.filter(i=>{const x=get(i);return x&&(!x.until||x.until>=iso(new Date()))});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const say=(v,o={weekday:'short',day:'numeric',month:'short'})=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',o)};
+const days=()=>{const a=[],d=new Date();for(let i=1;a.length<6;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if([0,5,6].includes(x.getDay()))a.push(iso(x))}return a};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const card=x=>`<div class="card" style="padding:0">${ART[x.art]}<div><b>${esc(x.t)}</b>${x.when?`<strong>${say(x.when)}, ${esc(x.time)}</strong><br>`:''}${esc(x.d)}</div></div>`;
+const msg=()=>{const x=get(s.pick);return `We both said yes: ${x.t}. ${say(s.day,{weekday:'long',day:'numeric',month:'long'})}. ${x.time?`${x.time}. `:''}First step: ${x.first}${x.url?` ${x.url}`:''}`};
+const V={
+start:()=>`<h1>What do you both want to do?</h1><p>Take turns saying yes or no. You’ll only see the ideas you <b>both</b> chose.</p>
+${card(get(live()[0]))}<button class="go" data-a="begin">First person, start</button>
+<details id="deck"><summary>Change the ideas (${live().length})</summary><div class="row"><input id="new" maxlength="60" aria-label="Your own idea" placeholder="Add your own idea"><button data-a="add">Add</button></div>
+<ul>${live().map(i=>`<li>${esc(get(i).t)}<button data-a="drop" data-i="${i}" aria-label="Remove ${esc(get(i).t)}">Remove</button></li>`).join('')}</ul></details>
+${s.log.length?`<h2>Last time</h2><ul>${s.log.slice(-5).reverse().map(l=>`<li><span>${esc(l.t)}</span><span>${esc(l.r)}</span></li>`).join('')}</ul>`:''}`,
+play:()=>`<div class="top"><b>${s.who?'Second':'First'} person</b><span>${s.n+1} of ${s.order.length}</span></div>${card(get(s.order[s.n]))}
+<div class="two"><button data-a="no">No</button><button class="go" data-a="yes">Yes</button></div><button class="plain" data-a="undo" ${s.n?'':'disabled'}>Go back one</button>`,
+pass:()=>`<h1>Now pass the phone</h1><p>Your answers are hidden. The second person gets the same ideas in a different order.</p><button class="go" data-a="second">Second person, start</button>`,
+match:()=>{const m=live().filter(i=>s.yes[0].includes(i)&&s.yes[1].includes(i));return m.length?`<h1>${m.length===1?'One idea you both want':`${m.length} ideas you both want`}</h1><p>Choose one together. The rest can wait.</p><div class="stack">${m.map(i=>`<button data-a="pick" data-i="${i}">${esc(get(i).t)}</button>`).join('')}</div><button class="plain" data-a="again">Start over</button>`
+:`<h1>No match this time</h1><p>That’s useful to know. Each of you could add one idea of your own and try again, or just have a quiet one.</p><button class="go" data-a="again">Start over</button>`},
+day:()=>`<h1>Which day?</h1><p>${esc(get(s.pick).t)}</p><div class="days">${days().map(d=>`<button data-a="day" data-i="${d}" aria-pressed="${s.day===d}">${say(d)}</button>`).join('')}</div>
+<label for="other">Or another day</label><input id="other" type="date" min="${iso(new Date())}" value="${esc(s.day)}"><button class="go" data-a="set" ${s.day?'':'disabled'}>That’s the day</button><button class="plain" data-a="back">Choose a different idea</button>`,
+set:()=>{const x=get(s.pick);return `<h1>${esc(say(s.day,{weekday:'long',day:'numeric',month:'long'}))}</h1>${card(x)}
+<div class="box"><b>${s.done?'First step done':'Before you put the phone down'}</b><p>${esc(x.first)}</p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Open the booking page</a>`:''}</div>
+<button class="${s.done?'':'go'}" data-a="done" aria-pressed="${s.done}">${s.done?'Done. Tap to undo':'We’ve done this step'}</button><button data-a="copy">Copy the plan as a message</button><button class="plain" data-a="back">Choose a different idea</button>
+<h2>Afterwards, how was it?</h2><div class="stack">${['Glad we went','Not for us','Didn’t happen'].map(r=>`<button data-a="end" data-i="${r}">${r}</button>`).join('')}</div>`}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const draw=()=>{app.innerHTML=V[s.v]();save()};
+const turn=w=>{s.who=w;s.n=0;s.yes[w]=[];s.order=mix(live());s.v='play'};
+const A={
+begin(){s.yes=[[],[]];turn(0)},second(){turn(1)},
+yes(){s.yes[s.who].push(s.order[s.n]);A.next()},no(){A.next()},
+next(){s.n++;if(s.n>=s.order.length)s.v=s.who?'match':'pass'},
+undo(){s.n--;s.yes[s.who]=s.yes[s.who].filter(i=>i!==s.order[s.n])},
+pick(i){const x=get(i);s.pick=i;s.day=x.when||'';s.done=false;s.v=x.when?'set':'day'},day(d){s.day=d},set(){s.v='set'},back(){s.v='match'},
+done(){s.done=!s.done},again(){s.v='start'},
+end(r){s.log.push({t:get(s.pick).t,r,step:s.done,day:s.day});s.v='start'},
+drop(i){if(live().length>1)s.ideas=s.ideas.filter(x=>x!==i)},
+add(){const t=document.getElementById('new').value.trim();if(!t)return;const id='o'+Date.now();s.own.push({id,art:'own',t,d:'Your own idea.',first:'Do the one thing that makes it hard to skip.'});s.ideas.push(id)}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='copy'){navigator.clipboard.writeText(msg()).then(()=>b.textContent='Copied',()=>{b.outerHTML=`<p class="box">${esc(msg())}</p>`});return}
+ const open=a==='drop'||a==='add';A[a](b.dataset.i);draw();if(open)document.getElementById('deck').open=true;else scrollTo(0,0)});
+app.addEventListener('change',e=>{if(e.target.id==='other'){s.day=e.target.value;draw()}});
+app.addEventListener('keydown',e=>{if(e.target.id==='new'&&e.key==='Enter'){A.add();draw();document.getElementById('deck').open=true}});
+const start=d=>{let o=d&&d.s;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o&&V[o.v]){const add=DECK.map(x=>x.id).filter(i=>!(o.seen||IDEAS.map(x=>x.id)).includes(i));s={...fresh(),...o,ideas:[...add,...o.ideas],seen:DECK.map(x=>x.id)}}if(['day','set'].includes(s.v)&&!get(s.pick))s.v='start';draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
