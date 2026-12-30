@@ -1,5 +1,27 @@
 [
  {
+  "id": "e-0e427c8696",
+  "art": "map",
+  "t": "Seeds of Change: Contested Nature with 4D Mapping",
+  "d": "A hands-on workshop using movement and mapping to examine Singapore’s nature-development trade-offs. JR Fitness, #02-14 Waterloo Centre. $30.",
+  "first": "Check there are places, then book two.",
+  "when": "2027-01-09",
+  "show": "Sat 9 Jan, 9am",
+  "until": "2027-01-09",
+  "url": "https://nss.org.sg/events/seeds-of-change-contested-nature-with-4d-mapping"
+ },
+ {
+  "id": "e-9208c8eed7",
+  "art": "hand",
+  "t": "Plant Painting and Singapore Botanic Gardens",
+  "d": "A plant-drawing workshop using Madhubani and Kalamkari motifs, with botanical morphology introduced first. Singapore Botanic Gardens, 1 Cluny Rd. Price not listed.",
+  "first": "Check there are places, then book two.",
+  "when": "2027-01-16",
+  "show": "Sat 16 Jan, 4pm–6pm",
+  "until": "2027-01-16",
+  "url": "https://nss.org.sg/events/plant-painting-and-singapore-botanic-gardens"
+ },
+ {
   "id": "e-room-0117",
   "art": "stage",
   "t": "Room, by Birds Migrant Theatre",
@@ -20,6 +42,17 @@
   "until": "2027-01-22",
   "url": "https://bookmyshow.sg/e/VERHWALN",
   "show": "Fri 22 Jan, 7.30pm to 9pm"
+ },
+ {
+  "id": "e-bd2ffba8a1",
+  "art": "map",
+  "t": "Plant Walk at Rifle Range Nature Park",
+  "d": "A 20-person botanising walk on Rifle Range’s boardwalk and forest trails with a Nature Society plant-group member. Rifle Range, Rifle Range Rd. Price not listed.",
+  "first": "Check there are places, then book two.",
+  "when": "2027-01-23",
+  "show": "Sat 23 Jan, 9am–11am",
+  "until": "2027-01-23",
+  "url": "https://nss.org.sg/events/plant-walk-at-rifle-range-nature-park"
  },
  {
   "id": "e-ppt-0123",
