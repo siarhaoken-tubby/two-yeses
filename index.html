@@ -3,14 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two yeses</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A pass-the-phone game for two people choosing something to do together. Each person privately says yes or no to a deck of illustrated outing cards, some of them real dated events with booking links, then only the ideas both said yes to appear. They pick one, choose a day and do the first step. Bright yellow with bold colour cards. Similar to a swipe-to-match date idea deck.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<meta name="claude:search" content="A pass-the-phone game for two people choosing something to do together. Each person privately says yes or no to a deck of illustrated outing cards, some of them real dated events with booking links, then only the ideas both said yes to appear. They pick one, choose a day and do the first step. Bright yellow with bold colour cards. It works on one shared phone, or on two phones by sending a link. Similar to a swipe-to-match date idea deck.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1240);--ink:light-dark(#2b1240,#ffe9a8);--off:light-dark(#ffe48a,#43235e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 ui-rounded,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
 main{width:100%;max-width:460px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:clamp(34px,10vw,46px);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:21px;line-height:1.2;margin:8px 0 0}p{margin:0}
@@ -75,7 +74,7 @@ hand:S('#f4a259','<path d="M0 206h400v54H0z" fill="#bc5a1c"/><ellipse cx="200" c
 map:S('#b9d8f2','<path d="M0 260V130h70V80h70v70h50V50h76v90h50V96h84v164z" fill="#2a5f8f"/><path d="M88 100h12M112 100h12M88 124h12M112 124h12M210 74h12M236 74h12M210 100h12M236 100h12M336 118h12M360 118h12" stroke="#ffd23f" stroke-width="12"/><path d="M0 212h400v48H0z" fill="#16325c"/><path d="M20 236h50M110 236h50M200 236h50M290 236h50" stroke="#fff8e1" stroke-width="6"/><path d="M200 206c-34-44-46-58-46-82a46 46 0 0 1 92 0c0 24-12 38-46 82z" fill="#e5383b"/><circle cx="200" cy="124" r="17" fill="#fff8e1"/>'),
 dice:S('#6d4bd1','<path d="M0 206h400v54H0z" fill="#4a2fa0"/><g transform="rotate(-10 140 140)"><rect x="82" y="84" width="112" height="112" rx="20" fill="#fff8e1"/><path d="M112 114h.1M138 140h.1M164 166h.1" stroke="#2b1240" stroke-width="19" stroke-linecap="round"/></g><g transform="rotate(14 270 156)"><rect x="224" y="108" width="92" height="92" rx="17" fill="#ffd23f"/><path d="M250 134h.1M290 134h.1M250 174h.1M290 174h.1" stroke="#2b1240" stroke-width="16" stroke-linecap="round"/></g>'),
 own:S('#ff6f91','<path d="M200 44l26 62 68 6-52 44 16 66-58-36-58 36 16-66-52-44 68-6z" fill="#fff8e1"/>')};
-const KEY='two-yeses-1',app=document.getElementById('app'),fresh=()=>({v:'start',ideas:DECK.map(x=>x.id),seen:DECK.map(x=>x.id),own:[],yes:[[],[]],who:0,order:[],n:0,pick:null,day:'',done:false,log:[]});
+const KEY='two-yeses-1',app=document.getElementById('app'),fresh=()=>({v:'start',ideas:DECK.map(x=>x.id),seen:DECK.map(x=>x.id),own:[],yes:[[],[]],who:0,order:[],n:0,pick:null,day:'',done:false,log:[],two:false,rid:'',offer:null});
 let s=fresh();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const all=()=>[...DECK,...s.own],get=id=>all().find(x=>x.id===id),live=()=>s.ideas.filter(i=>{const x=get(i);return x&&(!x.until||x.until>=iso(new Date()))});
@@ -84,44 +83,68 @@ const say=(v,o={weekday:'short',day:'numeric',month:'short'})=>{const[y,m,d]=v.s
 const days=()=>{const a=[],d=new Date();for(let i=1;a.length<6;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if([0,5,6].includes(x.getDay()))a.push(iso(x))}return a};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const card=x=>`<div class="card" style="padding:0">${ART[x.art]}<div><b>${esc(x.t)}</b>${x.when?`<strong>${say(x.when)}, ${esc(x.time)}</strong><br>`:''}${esc(x.d)}</div></div>`;
-const msg=()=>{const x=get(s.pick);return `We both said yes: ${x.t}. ${say(s.day,{weekday:'long',day:'numeric',month:'long'})}. ${x.time?`${x.time}. `:''}First step: ${x.first}${x.url?` ${x.url}`:''}`};
+const msg=()=>{const x=get(s.pick);return `We both said yes: ${x.t}. ${say(s.day,{weekday:'long',day:'numeric',month:'long'})}. ${x.time?`${x.time}. `:''}${s.done?'First step is done.':`First step: ${x.first}${s.two?' Let’s agree who does it.':''}${x.url?` ${x.url}`:''}`}`};
 const V={
 start:()=>`<h1>What do you both want to do?</h1><p>Take turns saying yes or no. You’ll only see the ideas you <b>both</b> chose.</p>
-${card(get(live()[0]))}<button class="go" data-a="begin">First person, start</button>
+${card(get(live()[0]))}<button class="go" data-a="beginTwo">Use two phones, I’ll go first</button><button data-a="begin">Share one phone</button>
 <details id="deck"><summary>Change the ideas (${live().length})</summary><div class="row"><input id="new" maxlength="60" aria-label="Your own idea" placeholder="Add your own idea"><button data-a="add">Add</button></div>
 <ul>${live().map(i=>`<li>${esc(get(i).t)}<button data-a="drop" data-i="${i}" aria-label="Remove ${esc(get(i).t)}">Remove</button></li>`).join('')}</ul></details>
 ${s.log.length?`<h2>Last time</h2><ul>${s.log.slice(-5).reverse().map(l=>`<li><span>${esc(l.t)}</span><span>${esc(l.r)}</span></li>`).join('')}</ul>`:''}`,
-play:()=>`<div class="top"><b>${s.who?'Second':'First'} person</b><span>${s.n+1} of ${s.order.length}</span></div>${card(get(s.order[s.n]))}
+play:()=>`<div class="top"><b>${s.two?'Your answers':s.who?'Second person':'First person'}</b><span>${s.n+1} of ${s.order.length}</span></div>${card(get(s.order[s.n]))}
 <div class="two"><button data-a="no">No</button><button class="go" data-a="yes">Yes</button></div><button class="plain" data-a="undo" ${s.n?'':'disabled'}>Go back one</button>`,
 pass:()=>`<h1>Now pass the phone</h1><p>Your answers are hidden. The second person gets the same ideas in a different order.</p><button class="go" data-a="second">Second person, start</button>`,
-match:()=>{const m=live().filter(i=>s.yes[0].includes(i)&&s.yes[1].includes(i));return m.length?`<h1>${m.length===1?'One idea you both want':`${m.length} ideas you both want`}</h1><p>Choose one together. The rest can wait.</p><div class="stack">${m.map(i=>`<button data-a="pick" data-i="${i}">${esc(get(i).t)}</button>`).join('')}</div><button class="plain" data-a="again">Start over</button>`
-:`<h1>No match this time</h1><p>That’s useful to know. Each of you could add one idea of your own and try again, or just have a quiet one.</p><button class="go" data-a="again">Start over</button>`},
+send:()=>`<h1>Now send it over</h1><p>This link carries your answers. When the other person opens it, they answer the same ideas, then see only what you both chose.</p><button class="go" data-a="share" data-i="t">Send the link</button><p class="box">The answers are tucked inside the link, not locked. Don’t post it in a group.</p><button class="plain" data-a="again">Start over</button>`,
+join:()=>`<h1>Your turn</h1><p>The other person has answered ${s.offer.length} ideas. Say yes or no to the same ones. You’ll only see what you both chose.</p><button class="go" data-a="second">Start</button><button class="plain" data-a="again">Not now</button>`,
+bad:()=>`<h1>That link didn’t work</h1><p>It may have been cut short when it was sent, or everything in it has passed. Ask for a new one.</p><button class="go" data-a="again">Go to the start</button>`,
+match:()=>{const m=live().filter(i=>s.yes[0].includes(i)&&s.yes[1].includes(i));return m.length?`<h1>${m.length===1?'One idea you both want':`${m.length} ideas you both want`}</h1><p>Choose one together. The rest can wait.</p><div class="stack">${m.map(i=>`<button data-a="pick" data-i="${i}">${esc(get(i).t)}</button>`).join('')}</div>${s.two&&s.who?'<button class="go" data-a="share" data-i="m">Send these back</button>':''}<button class="plain" data-a="again">Start over</button>`
+:`<h1>No match this time</h1><p>That’s useful to know. Each of you could add one idea of your own and try again, or just have a quiet one.</p>${s.two&&s.who?'<p class="box">Let the other person know. Their phone won’t show this by itself.</p>':''}<button class="go" data-a="again">Start over</button>`},
 day:()=>`<h1>Which day?</h1><p>${esc(get(s.pick).t)}</p><div class="days">${days().map(d=>`<button data-a="day" data-i="${d}" aria-pressed="${s.day===d}">${say(d)}</button>`).join('')}</div>
 <label for="other">Or another day</label><input id="other" type="date" min="${iso(new Date())}" value="${esc(s.day)}"><button class="go" data-a="set" ${s.day?'':'disabled'}>That’s the day</button><button class="plain" data-a="back">Choose a different idea</button>`,
 set:()=>{const x=get(s.pick);return `<h1>${esc(say(s.day,{weekday:'long',day:'numeric',month:'long'}))}</h1>${card(x)}
-<div class="box"><b>${s.done?'First step done':'Before you put the phone down'}</b><p>${esc(x.first)}</p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Open the booking page</a>`:''}</div>
-<button class="${s.done?'':'go'}" data-a="done" aria-pressed="${s.done}">${s.done?'Done. Tap to undo':'We’ve done this step'}</button><button data-a="copy">Copy the plan as a message</button><button class="plain" data-a="back">Choose a different idea</button>
+<div class="box"><b>${s.done?'First step done':s.two?'Agree who does this, then do it today':'Before you put the phone down'}</b><p>${esc(x.first)}</p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Open the booking page</a>`:''}</div>
+<button class="${s.done?'':'go'}" data-a="done" aria-pressed="${s.done}">${s.done?'Done. Tap to undo':'We’ve done this step'}</button><button data-a="share" data-i="p">Send the plan</button><button class="plain" data-a="back">Choose a different idea</button>
 <h2>Afterwards, how was it?</h2><div class="stack">${['Glad we went','Not for us','Didn’t happen'].map(r=>`<button data-a="end" data-i="${r}">${r}</button>`).join('')}</div>`}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const draw=()=>{app.innerHTML=V[s.v]();save()};
-const turn=w=>{s.who=w;s.n=0;s.yes[w]=[];s.order=mix(live());s.v='play'};
+const turn=w=>{s.who=w;s.n=0;s.yes[w]=[];s.order=mix(s.offer?s.offer.filter(i=>live().includes(i)):live());s.v='play'};
+// Two phones: everything travels in the part of the link after #, which browsers don't send to the web host.
+const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unpack=x=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const both=()=>live().filter(i=>s.yes[0].includes(i)&&s.yes[1].includes(i));
+const link=k=>{const i=k==='t'?s.order:k==='m'?both():[s.pick];return location.href.split('#')[0]+'#'+pack({k,r:s.rid,i,y:k==='t'?s.yes[0]:[],d:k==='p'?s.day:'',f:k==='p'&&s.done?1:0,o:s.own.filter(x=>i.includes(x.id)).map(x=>[x.id,x.t])})};
+const mine=(id,t)=>({id,art:'own',t,d:'Your own idea.',first:'Do the one thing that makes it hard to skip.'});
+const openLink=()=>{const h=location.hash.slice(1);if(!h)return;try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
+ try{const o=unpack(h);if(!['t','m','p'].includes(o.k))throw 0;
+  const own=(Array.isArray(o.o)?o.o:[]).slice(0,20).filter(x=>/^o\d{1,16}$/.test(x[0])&&typeof x[1]==='string').map(x=>mine(x[0],x[1].slice(0,60)));
+  if(o.k==='t'&&o.r&&o.r===s.rid&&s.who===0&&s.v==='send')return;
+  s.own=[...s.own.filter(x=>!own.some(y=>y.id===x.id)),...own];
+  const ids=a=>[...new Set((Array.isArray(a)?a:[]).filter(i=>typeof i==='string'&&get(i)))].slice(0,60),i=ids(o.i);if(!i.length)throw 0;
+  s.ideas=[...new Set([...s.ideas,...i])];s.two=true;s.rid=/^[a-z0-9]{1,12}$/.test(o.r)?o.r:'';s.offer=null;
+  if(o.k==='t'){s.offer=i.filter(x=>live().includes(x));if(!s.offer.length)throw 0;s.yes=[ids(o.y),[]];s.who=1;s.v='join'}
+  if(o.k!=='t')s.who=0;
+  if(o.k==='m'){s.yes=[i,i];s.v='match'}
+  if(o.k==='p'){if(!/^\d{4}-\d\d-\d\d$/.test(o.d))throw 0;s.pick=i[0];s.day=o.d;s.done=o.f===1;s.yes=[i,i];s.v='set'}
+ }catch{s.v='bad'}};
+const words=k=>k==='t'?`I’ve said yes or no to some things we could do. Your turn: ${link('t')}`:k==='m'?`Here’s what we both said yes to. Which one? ${link('m')}`:`${msg()}\nOpen the plan: ${link('p')}`;
 const A={
-begin(){s.yes=[[],[]];turn(0)},second(){turn(1)},
+begin(){s.two=false;s.offer=null;s.yes=[[],[]];turn(0)},beginTwo(){s.two=true;s.offer=null;s.rid=Math.random().toString(36).slice(2,10);s.yes=[[],[]];turn(0)},second(){turn(1)},
 yes(){s.yes[s.who].push(s.order[s.n]);A.next()},no(){A.next()},
-next(){s.n++;if(s.n>=s.order.length)s.v=s.who?'match':'pass'},
+next(){s.n++;if(s.n>=s.order.length)s.v=s.who?'match':s.two?'send':'pass'},
 undo(){s.n--;s.yes[s.who]=s.yes[s.who].filter(i=>i!==s.order[s.n])},
 pick(i){const x=get(i);s.pick=i;s.day=x.when||'';s.done=false;s.v=x.when?'set':'day'},day(d){s.day=d},set(){s.v='set'},back(){s.v='match'},
 done(){s.done=!s.done},again(){s.v='start'},
 end(r){s.log.push({t:get(s.pick).t,r,step:s.done,day:s.day});s.v='start'},
 drop(i){if(live().length>1)s.ideas=s.ideas.filter(x=>x!==i)},
-add(){const t=document.getElementById('new').value.trim();if(!t)return;const id='o'+Date.now();s.own.push({id,art:'own',t,d:'Your own idea.',first:'Do the one thing that makes it hard to skip.'});s.ideas.push(id)}};
+add(){const t=document.getElementById('new').value.trim();if(!t)return;const id='o'+Date.now();s.own.push(mine(id,t));s.ideas.push(id)}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='copy'){navigator.clipboard.writeText(msg()).then(()=>b.textContent='Copied',()=>{b.outerHTML=`<p class="box">${esc(msg())}</p>`});return}
+ if(a==='share'){const w=words(b.dataset.i),copy=()=>navigator.clipboard.writeText(w).then(()=>b.textContent='Copied. Paste it in your chat',()=>{const p=document.createElement('p');p.className='box';p.textContent=w;b.after(p)});
+  if(navigator.share)navigator.share({text:w}).catch(x=>{if(x.name!=='AbortError')copy()});else copy();return}
  const open=a==='drop'||a==='add';A[a](b.dataset.i);draw();if(open)document.getElementById('deck').open=true;else scrollTo(0,0)});
 app.addEventListener('change',e=>{if(e.target.id==='other'){s.day=e.target.value;draw()}});
 app.addEventListener('keydown',e=>{if(e.target.id==='new'&&e.key==='Enter'){A.add();draw();document.getElementById('deck').open=true}});
 const start=d=>{let o=d&&d.s;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(o&&V[o.v]){const add=DECK.map(x=>x.id).filter(i=>!(o.seen||IDEAS.map(x=>x.id)).includes(i));s={...fresh(),...o,ideas:[...add,...o.ideas],seen:DECK.map(x=>x.id)}}if(['day','set'].includes(s.v)&&!get(s.pick))s.v='start';draw()};
+ if(o&&V[o.v]){const add=DECK.map(x=>x.id).filter(i=>!(o.seen||IDEAS.map(x=>x.id)).includes(i));s={...fresh(),...o,ideas:[...add,...o.ideas],seen:DECK.map(x=>x.id)}}if(['day','set'].includes(s.v)&&!get(s.pick))s.v='start';if(s.v==='join'&&!s.offer)s.v='start';openLink();draw()};
+addEventListener('hashchange',()=>{if(location.hash){openLink();draw();scrollTo(0,0)}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script></body></html>
