@@ -34,7 +34,7 @@ input{border:2px solid var(--ink);background:var(--off);color:var(--ink);width:1
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);overflow-wrap:anywhere}
 li button{border:0;padding:8px;flex:none;text-decoration:underline}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-</style></head><body><main id="app" aria-live="polite"></main>
+</style></head><body><main id="app" aria-live="polite"><h1>Two yeses</h1><p>Getting the ideas…</p></main>
 <script>
 {
 const IDEAS=[
@@ -51,14 +51,12 @@ const IDEAS=[
  ['map','Walk a neighbourhood you don’t know','No plan except one place to eat.','Choose the station you will get off at.'],
  ['dice','Have two friends over for a game','Simple food, one game.','Message them now.']
 ].map(([art,t,d,first],i)=>({id:'i'+i,art,t,d,first}));
-// Real events, checked on their listings on 30 Dec 2026. `until` is the last day a card is offered.
-const EVENTS=[
- {id:'e-ethos-0122',art:'book',t:'Hear writers talk about stories of today',d:'Ethos Books panel, part of VERSE at The Arts House. S$5 refundable deposit.',first:'Reserve two places.',when:'2027-01-22',time:'7.30pm to 9pm',until:'2027-01-22',url:'https://bookmyshow.sg/e/VERHWALN'},
- {id:'e-room-0117',art:'stage',t:'Room, by Birds Migrant Theatre',d:'A 70-minute play at The Theatre Practice, Waterloo Street. S$20 each.',first:'Buy two tickets.',when:'2027-01-17',time:'2pm or 5pm',until:'2027-01-17',url:'https://www.catch.sg/Event/2026/November/Singapore-Fringe-Festival-2027-Room-by-Birds-Migrant-Theatre---20261119065104'},
- {id:'e-ppt-0123',art:'dice',t:'A PowerPoint party with a tiny bookshop',d:'Short, silly presentations and bingo with Wormhole at The Arts House. S$15 each.',first:'Buy two tickets.',when:'2027-01-23',time:'7.30pm to 9pm',until:'2027-01-23',url:'https://bookmyshow.sg/e/VERPPPWH'},
- {id:'e-macro-0130',art:'moon',t:'Photograph tiny night creatures',d:'Beginner walk in Bukit Batok Nature Park with the Nature Society. Phones are fine with a separate light. 15 places. Price not listed.',first:'Log in and register before 24 January.',when:'2027-01-30',time:'7.30pm to 9.30pm',until:'2027-01-24',url:'https://nss.org.sg/events/night-macrophotography-at-bukit-batok-nature-park/'}
-];
-const DECK=[...EVENTS,...IDEAS];
+// Real events come from events.json beside this page. They are data from the web: checked here, escaped when drawn.
+let DECK=[...IDEAS];
+const useEvents=a=>{const str=(x,n)=>typeof x==='string'&&x.length>0&&x.length<=n,day=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+ const e=(Array.isArray(a)?a:[]).filter(x=>x&&/^e-[a-z0-9-]{1,40}$/.test(x.id)&&str(x.t,120)&&str(x.d,500)&&str(x.first,120)&&day(x.when)&&day(x.until)&&/^https:\/\/[^\s"'<>]+$/.test(x.url)).slice(0,40)
+  .map(x=>({id:x.id,art:Object.hasOwn(ART,x.art)?x.art:'own',t:x.t,d:x.d,first:x.first,when:x.when,until:x.until,show:str(x.show,90)?x.show:'',url:x.url}));
+ DECK=[...e.sort((a,b)=>a.when<b.when?-1:1),...IDEAS];return e};
 const S=(bg,x)=>`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="260" fill="${bg}"/>${x}</svg>`;
 const ART={
 book:S('#e5383b','<path d="M0 214h400v46H0z" fill="#a81e2c"/><path d="M200 92c-32-24-82-24-116-10v124c34-14 84-14 116 10z" fill="#fff8e1"/><path d="M200 92c32-24 82-24 116-10v124c-34-14-84-14-116 10z" fill="#ffe0a3"/><path d="M104 112c24-6 52-4 74 8M104 138c24-6 52-4 74 8M222 120c22-12 50-14 74-8M222 146c22-12 50-14 74-8" stroke="#a81e2c" stroke-width="6" fill="none" stroke-linecap="round"/>'),
@@ -75,20 +73,20 @@ map:S('#b9d8f2','<path d="M0 260V130h70V80h70v70h50V50h76v90h50V96h84v164z" fill
 dice:S('#6d4bd1','<path d="M0 206h400v54H0z" fill="#4a2fa0"/><g transform="rotate(-10 140 140)"><rect x="82" y="84" width="112" height="112" rx="20" fill="#fff8e1"/><path d="M112 114h.1M138 140h.1M164 166h.1" stroke="#2b1240" stroke-width="19" stroke-linecap="round"/></g><g transform="rotate(14 270 156)"><rect x="224" y="108" width="92" height="92" rx="17" fill="#ffd23f"/><path d="M250 134h.1M290 134h.1M250 174h.1M290 174h.1" stroke="#2b1240" stroke-width="16" stroke-linecap="round"/></g>'),
 own:S('#ff6f91','<path d="M200 44l26 62 68 6-52 44 16 66-58-36-58 36 16-66-52-44 68-6z" fill="#fff8e1"/>')};
 const KEY='two-yeses-1',app=document.getElementById('app'),fresh=()=>({v:'start',ideas:DECK.map(x=>x.id),seen:DECK.map(x=>x.id),own:[],yes:[[],[]],who:0,order:[],n:0,pick:null,day:'',done:false,log:[],two:false,rid:'',offer:null});
-let s=fresh();
+let s=fresh(),ready=false;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const all=()=>[...DECK,...s.own],get=id=>all().find(x=>x.id===id),live=()=>s.ideas.filter(i=>{const x=get(i);return x&&(!x.until||x.until>=iso(new Date()))});
+const all=()=>[...DECK,...s.own],get=id=>all().find(x=>x.id===id),live=()=>s.ideas.filter(i=>{const x=get(i);return x&&(!x.until||x.until>=iso(new Date()))}),deal=()=>live().filter((i,n,a)=>!get(i).url||a.slice(0,n).filter(j=>get(j).url).length<8);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const say=(v,o={weekday:'short',day:'numeric',month:'short'})=>{const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',o)};
 const days=()=>{const a=[],d=new Date();for(let i=1;a.length<6;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if([0,5,6].includes(x.getDay()))a.push(iso(x))}return a};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const card=x=>`<div class="card" style="padding:0">${ART[x.art]}<div><b>${esc(x.t)}</b>${x.when?`<strong>${say(x.when)}, ${esc(x.time)}</strong><br>`:''}${esc(x.d)}</div></div>`;
-const msg=()=>{const x=get(s.pick);return `We both said yes: ${x.t}. ${say(s.day,{weekday:'long',day:'numeric',month:'long'})}. ${x.time?`${x.time}. `:''}${s.done?'First step is done.':`First step: ${x.first}${s.two?' Let’s agree who does it.':''}${x.url?` ${x.url}`:''}`}`};
+const card=x=>`<div class="card" style="padding:0">${ART[x.art]}<div><b>${esc(x.t)}</b>${x.when?`<strong>${esc(x.show||say(x.when))}</strong><br>`:''}${esc(x.d)}</div></div>`;
+const msg=()=>{const x=get(s.pick);return `We both said yes: ${x.t}. ${say(s.day,{weekday:'long',day:'numeric',month:'long'})}. ${x.show?`(${x.show}) `:''}${s.done?'First step is done.':`First step: ${x.first}${s.two?' Let’s agree who does it.':''}${x.url?` ${x.url}`:''}`}`};
 const V={
 start:()=>`<h1>What do you both want to do?</h1><p>Take turns saying yes or no. You’ll only see the ideas you <b>both</b> chose.</p>
-${card(get(live()[0]))}<button class="go" data-a="beginTwo">Use two phones, I’ll go first</button><button data-a="begin">Share one phone</button>
-<details id="deck"><summary>Change the ideas (${live().length})</summary><div class="row"><input id="new" maxlength="60" aria-label="Your own idea" placeholder="Add your own idea"><button data-a="add">Add</button></div>
-<ul>${live().map(i=>`<li>${esc(get(i).t)}<button data-a="drop" data-i="${i}" aria-label="Remove ${esc(get(i).t)}">Remove</button></li>`).join('')}</ul></details>
+${card(get(deal()[0]))}<button class="go" data-a="beginTwo">Use two phones, I’ll go first</button><button data-a="begin">Share one phone</button>
+<details id="deck"><summary>Change the ideas (${deal().length})</summary><div class="row"><input id="new" maxlength="60" aria-label="Your own idea" placeholder="Add your own idea"><button data-a="add">Add</button></div>
+<ul>${deal().map(i=>`<li>${esc(get(i).t)}<button data-a="drop" data-i="${i}" aria-label="Remove ${esc(get(i).t)}">Remove</button></li>`).join('')}</ul></details>
 ${s.log.length?`<h2>Last time</h2><ul>${s.log.slice(-5).reverse().map(l=>`<li><span>${esc(l.t)}</span><span>${esc(l.r)}</span></li>`).join('')}</ul>`:''}`,
 play:()=>`<div class="top"><b>${s.two?'Your answers':s.who?'Second person':'First person'}</b><span>${s.n+1} of ${s.order.length}</span></div>${card(get(s.order[s.n]))}
 <div class="two"><button data-a="no">No</button><button class="go" data-a="yes">Yes</button></div><button class="plain" data-a="undo" ${s.n?'':'disabled'}>Go back one</button>`,
@@ -106,7 +104,7 @@ set:()=>{const x=get(s.pick);return `<h1>${esc(say(s.day,{weekday:'long',day:'nu
 <h2>Afterwards, how was it?</h2><div class="stack">${['Glad we went','Not for us','Didn’t happen'].map(r=>`<button data-a="end" data-i="${r}">${r}</button>`).join('')}</div>`}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const draw=()=>{app.innerHTML=V[s.v]();save()};
-const turn=w=>{s.who=w;s.n=0;s.yes[w]=[];s.order=mix(s.offer?s.offer.filter(i=>live().includes(i)):live());s.v='play'};
+const turn=w=>{s.who=w;s.n=0;s.yes[w]=[];s.order=mix(s.offer?s.offer.filter(i=>live().includes(i)):deal());s.v='play'};
 // Two phones: everything travels in the part of the link after #, which browsers don't send to the web host.
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unpack=x=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
@@ -119,7 +117,7 @@ const openLink=()=>{const h=location.hash.slice(1);if(!h)return;try{history.repl
   if(o.k==='t'&&o.r&&o.r===s.rid&&s.who===0&&s.v==='send')return;
   s.own=[...s.own.filter(x=>!own.some(y=>y.id===x.id)),...own];
   const ids=a=>[...new Set((Array.isArray(a)?a:[]).filter(i=>typeof i==='string'&&get(i)))].slice(0,60),i=ids(o.i);if(!i.length)throw 0;
-  s.ideas=[...new Set([...s.ideas,...i])];s.two=true;s.rid=/^[a-z0-9]{1,12}$/.test(o.r)?o.r:'';s.offer=null;
+  s.ideas=[...new Set([...i,...s.ideas])];s.two=true;s.rid=/^[a-z0-9]{1,12}$/.test(o.r)?o.r:'';s.offer=null;
   if(o.k==='t'){s.offer=i.filter(x=>live().includes(x));if(!s.offer.length)throw 0;s.yes=[ids(o.y),[]];s.who=1;s.v='join'}
   if(o.k!=='t')s.who=0;
   if(o.k==='m'){s.yes=[i,i];s.v='match'}
@@ -142,9 +140,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
  const open=a==='drop'||a==='add';A[a](b.dataset.i);draw();if(open)document.getElementById('deck').open=true;else scrollTo(0,0)});
 app.addEventListener('change',e=>{if(e.target.id==='other'){s.day=e.target.value;draw()}});
 app.addEventListener('keydown',e=>{if(e.target.id==='new'&&e.key==='Enter'){A.add();draw();document.getElementById('deck').open=true}});
-const start=d=>{let o=d&&d.s;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(o&&V[o.v]){const add=DECK.map(x=>x.id).filter(i=>!(o.seen||IDEAS.map(x=>x.id)).includes(i));s={...fresh(),...o,ideas:[...add,...o.ideas],seen:DECK.map(x=>x.id)}}if(['day','set'].includes(s.v)&&!get(s.pick))s.v='start';if(s.v==='join'&&!s.offer)s.v='start';openLink();draw()};
-addEventListener('hashchange',()=>{if(location.hash){openLink();draw();scrollTo(0,0)}});
+const start=async d=>{let o=d&&d.s;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ let ev=o&&o.ev;try{const f=await fetch('events.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)});if(f.ok)ev=await f.json()}catch{}
+ ev=useEvents(ev);s=fresh();
+ if(o&&V[o.v]){const add=DECK.map(x=>x.id).filter(i=>!(o.seen||IDEAS.map(x=>x.id)).includes(i));s={...fresh(),...o,ideas:[...add,...o.ideas],seen:DECK.map(x=>x.id)}}s.ev=ev;if(['day','set'].includes(s.v)&&!get(s.pick))s.v='start';if(s.v==='join'&&!s.offer)s.v='start';openLink();ready=true;draw()};
+addEventListener('hashchange',()=>{if(ready&&location.hash){openLink();draw();scrollTo(0,0)}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script></body></html>

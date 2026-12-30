@@ -1,0 +1,46 @@
+[
+ {
+  "id": "e-room-0117",
+  "art": "stage",
+  "t": "Room, by Birds Migrant Theatre",
+  "d": "A 70-minute play at The Theatre Practice, Waterloo Street. S$20 each.",
+  "first": "Buy two tickets.",
+  "when": "2027-01-17",
+  "until": "2027-01-17",
+  "url": "https://www.catch.sg/Event/2026/November/Singapore-Fringe-Festival-2027-Room-by-Birds-Migrant-Theatre---20261119065104",
+  "show": "Sun 17 Jan, 2pm or 5pm"
+ },
+ {
+  "id": "e-ethos-0122",
+  "art": "book",
+  "t": "Hear writers talk about stories of today",
+  "d": "Ethos Books panel, part of VERSE at The Arts House. S$5 refundable deposit.",
+  "first": "Reserve two places.",
+  "when": "2027-01-22",
+  "until": "2027-01-22",
+  "url": "https://bookmyshow.sg/e/VERHWALN",
+  "show": "Fri 22 Jan, 7.30pm to 9pm"
+ },
+ {
+  "id": "e-ppt-0123",
+  "art": "dice",
+  "t": "A PowerPoint party with a tiny bookshop",
+  "d": "Short, silly presentations and bingo with Wormhole at The Arts House. S$15 each.",
+  "first": "Buy two tickets.",
+  "when": "2027-01-23",
+  "until": "2027-01-23",
+  "url": "https://bookmyshow.sg/e/VERPPPWH",
+  "show": "Sat 23 Jan, 7.30pm to 9pm"
+ },
+ {
+  "id": "e-macro-0130",
+  "art": "moon",
+  "t": "Photograph tiny night creatures",
+  "d": "Beginner walk in Bukit Batok Nature Park with the Nature Society. Phones are fine with a separate light. 15 places. Price not listed.",
+  "first": "Log in and register before 24 January.",
+  "when": "2027-01-30",
+  "until": "2027-01-24",
+  "url": "https://nss.org.sg/events/night-macrophotography-at-bukit-batok-nature-park/",
+  "show": "Sat 30 Jan, 7.30pm to 9.30pm"
+ }
+]
